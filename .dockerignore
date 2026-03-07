@@ -1,0 +1,5 @@
+.git/
+chroma_data/
+
+.git/
+*.pyc

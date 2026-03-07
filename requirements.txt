@@ -1,0 +1,21 @@
+# Web Framework & Server
+fastapi
+uvicorn
+pydantic
+
+# Machine Learning & NLP
+sentence-transformers
+scikit-learn
+numpy
+pandas
+
+# Vector Database
+chromadb
+
+# Telemetry & Fixes
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-exporter-otlp
+
+# Utility
+watchfiles
