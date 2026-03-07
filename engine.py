@@ -2,11 +2,11 @@ import numpy as np
 import chromadb
 from sentence_transformers import SentenceTransformer
 from sklearn.mixture import GaussianMixture
-from sklearn.decomposition import PCA
+
 
 class SemanticEngine:
     def __init__(self, documents, n_clusters=None):
-        # Most efficient model: 80MB, high throughput
+        
         self.encoder = SentenceTransformer('all-MiniLM-L6-v2')
         self.docs = documents
         self.embeddings = self.encoder.encode(documents, show_progress_bar=True)
@@ -49,24 +49,28 @@ class SemanticCache:
         self.hits = 0
         self.misses = 0
 
-    def query(self, q_text, q_emb):
+    def query(self, q_text, q_emb, dominant_cluster):
         best_score = -1
         best_match = None
         
-        # Manual similarity calculation (Standardized Cosine)
-        for entry in self.storage:
+        # CLUSTER-AWARE FILTERING: Only look at cache items in the same topic
+        relevant_neighborhood = [item for item in self.storage if item['cluster'] == dominant_cluster]
+        
+        # Check similarity only within that smaller neighborhood
+        for entry in relevant_neighborhood:
             score = np.dot(q_emb, entry['emb']) / (np.linalg.norm(q_emb) * np.linalg.norm(entry['emb']))
             if score > best_score:
                 best_score = score
                 best_match = entry
         
+        # Threshold Check
         if best_score >= self.threshold:
             self.hits += 1
             return best_match, float(best_score)
         
         self.misses += 1
         return None, float(best_score)
-
+    
     def add(self, q_text, q_emb, result, cluster):
         self.storage.append({
             'query_text': q_text,
